@@ -76,10 +76,6 @@ pub fn init_tc_wan_route(
         "tc_wan_egress pin flow_match_map"
     )?;
     crate::bpf_ctx!(
-        pin_and_reuse_map(&mut open_skel.maps.wan_ip_binding, &paths.wan_ip),
-        "tc_wan_egress pin wan_ip_binding"
-    )?;
-    crate::bpf_ctx!(
         pin_and_reuse_map(&mut open_skel.maps.rt4_lan_map, &paths.rt4_lan_map),
         "tc_wan_egress pin rt4_lan_map"
     )?;
@@ -90,6 +86,14 @@ pub fn init_tc_wan_route(
     crate::bpf_ctx!(
         pin_and_reuse_map(&mut open_skel.maps.rt4_slot_map, &paths.rt4_slot_map),
         "tc_wan_egress pin rt4_slot_map"
+    )?;
+    crate::bpf_ctx!(
+        pin_and_reuse_map(&mut open_skel.maps.rt_conn_policy, &paths.rt_conn_policy),
+        "tc_wan_egress pin rt_conn_policy"
+    )?;
+    crate::bpf_ctx!(
+        pin_and_reuse_map(&mut open_skel.maps.rt_connections, &paths.rt_connections),
+        "tc_wan_egress pin rt_connections"
     )?;
     crate::bpf_ctx!(
         pin_and_reuse_map(&mut open_skel.maps.rt6_slot_map, &paths.rt6_slot_map),

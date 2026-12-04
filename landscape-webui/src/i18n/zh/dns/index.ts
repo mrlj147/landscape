@@ -1,10 +1,16 @@
 export default {
   rule_edit: {
+    wan_groups: "按出口选择独立 DNS 组",
+    wan_groups_hint:
+      "每条 WAN 选择一个独立上游。跟随本分流的出口自动切换；各组只填写自己的 DNS 地址，无需再绑定分流或源地址。未配置对应组时解析失败，不会混用其他组。",
+    wan_group_select: "选择独立 DNS 上游",
+    wan_group_add: "添加 WAN 对应组",
+    wan_groups_invalid: "请为每条 WAN 选择上游，并去除重复的 WAN。",
+
     title: "规则编辑",
     priority: "优先级",
     remark: "备注",
     filter_result: "是否过滤结果",
-    flow_action: "流量动作",
     upstream_select: "DNS 上游选择",
     source_rules_title: "处理域名匹配规则 (无规则将全部匹配, 规则不分先后)",
     copy: "复制",
@@ -62,6 +68,18 @@ export default {
     err_match_rules_required: "至少需要添加一条匹配域名规则",
   },
   upstream_edit: {
+    wan_servers: "按 WAN 使用独立 DNS",
+    wan_select: "选择 WAN",
+    wan_servers_hint:
+      "为每条 WAN 填写对应运营商的 DNS。切换出口时同时切换 DNS 地址和连接；当前 WAN 未配置时解析失败，不会使用其他运营商或公共 DNS。IPv4 DNS 也可以解析 IPv6 记录。所有组使用下方相同的协议和端口。",
+    wan_servers_invalid: "每条 WAN 只能配置一次，且至少填写一个有效 DNS 地址。",
+
+    follow_flow: "DNS 上游固定跟随指定分流",
+    follow_flow_off: "保持原有路由 / 固定源地址",
+    default_flow: "默认分流（0）",
+    follow_flow_hint:
+      "所有引用此上游的规则，都固定跟随这里指定的分流，使用其当前 WAN 的源地址和网卡，切换时重建连接；不会自动跟随每条规则所属的分流。若多个分流需要各自切换运营商 DNS，请在各自 DNS 规则中启用“按出口选择独立 DNS 组”。无可用 WAN 的地址族不会改走其他出口。",
+
     title: "DNS 上游配置",
     copy: "复制",
     paste: "粘贴",
@@ -84,7 +102,10 @@ export default {
     request_mode: "上游请求模式",
     type_plaintext: "无加密",
     port: "端口",
-    port_placeholder: "DNS 规则中进行选择时用到",
+    unusual_port:
+      "{protocol} 通常使用端口 {usual}。请确认上游在端口 {port} 提供 {protocol} 服务。",
+    confirm_port: "确认上游端口",
+    save_custom_port: "使用此端口保存",
     domain: "域名",
     domain_placeholder: "无需包含 https 以及尾部 /dns-query",
     url: "URL",
@@ -113,10 +134,10 @@ export default {
     confirm_delete: "确定删除吗",
   },
   rule_card: {
-    traffic_action: "流量动作",
-    upstream_config: "DNS 上游配置",
+    answer_filter: "应答过滤",
+    upstream_config: "上游",
     match_rules: "匹配规则",
-    no_match_rules: "无匹配规则, 将会匹配所有域名",
+    no_match_rules: "匹配所有域名",
   },
   rule_drawer: {
     title_default: "编辑默认 DNS 规则",
@@ -127,14 +148,36 @@ export default {
     confirm_import: "确定从剪贴板导入吗?",
   },
   check_domain: {
+    matched_rule: "命中 DNS 规则",
+    matched_redirect: "命中重定向规则",
+    baidu: "百度",
+    ustc: "中科大",
+    run_query: "查询 DNS",
+    query_result: "DNS 查询结果",
+    no_records: "未返回记录",
+    cache_miss: "无缓存条目",
+    error_upstream_timeout:
+      "上游 DNS 查询超时。请检查该 Flow 出口到上游的连通性，或添加该线路可访问的备用 DNS。缓存结果不代表本次查询成功。",
+    error_upstream_network:
+      "上游 DNS 网络连接失败，请检查出口、绑定地址及路由。",
+    error_upstream_failure: "上游 DNS 查询失败，详细传输错误请查看服务日志。",
+    error_upstream_response: "上游 DNS 返回错误响应。",
+    error_no_matching_rule:
+      "没有匹配的 DNS 上游规则；下方已有缓存不代表上游查询成功。",
+    error_flow_unavailable: "该 Flow 的 DNS 服务未运行或不存在。",
+    error_invalid_domain: "域名格式无效。",
+    nxdomain: "上游确认该域名不存在（NXDOMAIN）。",
+    no_data: "上游查询成功，但没有返回该类型的记录（NODATA）。",
+    response_code: "DNS 响应码：{code}",
     enter_domain: "请输入待查询域名",
     test_flow_query: "测试 flow: {flow_id} 域名查询 (结果不缓存)",
     query_instruction: "输入域名后, 点击右侧按钮或使用回车",
     diagnostic_hint: "普通查询只做诊断，不会写入运行时缓存",
     delete_cache: "删除缓存",
-    refresh_cache: "回源刷新缓存",
-    confirm_delete_cache: "确定删除当前域名和类型的缓存吗?",
-    confirm_refresh_cache: "确定回源刷新并覆盖当前域名和类型的缓存吗?",
+    refresh_cache: "强制刷新缓存",
+    confirm_delete_cache: "确定删除这条查询结果对应的缓存吗？",
+    confirm_refresh_cache:
+      "将重新查询上游，并用返回结果覆盖这条查询对应的缓存。确定刷新吗？",
     delete_cache_success: "DNS 缓存已删除",
     refresh_cache_success: "DNS 缓存已从上游刷新",
     query_filtered_hint:

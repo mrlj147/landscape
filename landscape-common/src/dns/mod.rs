@@ -10,7 +10,6 @@ pub mod config;
 pub mod dnr;
 pub mod domain;
 pub mod error;
-pub mod pool_config;
 pub mod provider_profile;
 pub mod redirect;
 pub mod rule;
@@ -18,7 +17,7 @@ pub mod runtime;
 pub mod status;
 pub mod upstream;
 
-pub use runtime::{CacheRuntimeConfig, DohRuntimeConfig, FlowDnsDependencies};
+pub use runtime::FlowDnsDependencies;
 pub use status::{DnsServicePhase, DnsServiceStatus, FlowDnsPhase, FlowDnsStatus};
 
 pub fn gen_default_dns_rule_and_upstream() -> (DNSRuleConfig, DnsUpstreamConfig) {
@@ -34,6 +33,8 @@ pub fn gen_default_dns_rule_and_upstream() -> (DNSRuleConfig, DnsUpstreamConfig)
         flow_id: default_flow_id(),
         update_at: get_f64_timestamp(),
         upstream_id: upstream.id,
+        wan_upstreams: vec![],
+        resolved_wan: None,
     };
     (rule, upstream)
 }

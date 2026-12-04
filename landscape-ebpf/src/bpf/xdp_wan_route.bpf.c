@@ -6,7 +6,7 @@
 #include <bpf/bpf_core_read.h>
 
 #include "base/landscape.h"
-#include "route/wan_ip.h"
+#include "route/connection.h"
 #include "base/dummy.h"
 
 #include "chain/xdp_meta.h"
@@ -31,30 +31,6 @@
 #include "neigh/neigh_ip6.h"
 
 char LICENSE[] SEC("license") = "GPL";
-
-// ── is_current_wan_packet: skb->ingress_ifindex → ctx->ingress_ifindex ──
-
-static __always_inline int xdp_route4_is_current_wan_packet(struct xdp_md *ctx,
-                                                            struct route4_context *context) {
-    struct wan_ip_info_key key = {};
-    key.ifindex = ctx->ingress_ifindex;
-    key.l3_protocol = LANDSCAPE_IPV4_TYPE;
-
-    struct wan_ip_info_value *wan_info = bpf_map_lookup_elem(&wan_ip_binding, &key);
-    if (wan_info != NULL && wan_info->addr.in6_u.u6_addr32[0] == context->daddr) return XDP_PASS;
-    return 0;
-}
-
-static __always_inline int xdp_route6_is_current_wan_packet(struct xdp_md *ctx,
-                                                            struct route6_context *context) {
-    struct wan_ip_info_key key = {};
-    key.ifindex = ctx->ingress_ifindex;
-    key.l3_protocol = LANDSCAPE_IPV6_TYPE;
-
-    struct wan_ip_info_value *wan_info = bpf_map_lookup_elem(&wan_ip_binding, &key);
-    if (wan_info != NULL && ip_addr_equal_x(&wan_info->addr, &context->daddr)) return XDP_PASS;
-    return 0;
-}
 
 // ── lan_redirect_check_in_wan: lan_map lookup with MAC resolution via cache or FIB ──
 
@@ -215,6 +191,12 @@ static __always_inline void xdp_route4_set_cache_in_wan(struct xdp_md *ctx,
         .remote_addr = context->saddr,
     };
 
+    cache_key.local_port = context->dst_port;
+    cache_key.remote_port = context->src_port;
+    cache_key.protocol = context->l4_protocol;
+    struct route_conn_key conn_key = {};
+    route4_connection_key(context, &conn_key, true);
+    if (bpf_map_lookup_elem(&rt_connections, &conn_key)) return;
     u32 key = LAN_CACHE;
     void *lan_cache = bpf_map_lookup_elem(&rt4_cache_map, &key);
     if (lan_cache) {
@@ -257,6 +239,12 @@ static __always_inline void xdp_route6_set_cache_in_wan(struct xdp_md *ctx,
     __builtin_memcpy(cache_key.local_addr.in6_u.u6_addr8, context->daddr.in6_u.u6_addr8, 16);
     __builtin_memcpy(cache_key.remote_addr.in6_u.u6_addr8, context->saddr.in6_u.u6_addr8, 16);
 
+    cache_key.local_port = context->dst_port;
+    cache_key.remote_port = context->src_port;
+    cache_key.protocol = context->l4_protocol;
+    struct route_conn_key conn_key = {};
+    route6_connection_key(context, &conn_key, true);
+    if (bpf_map_lookup_elem(&rt_connections, &conn_key)) return;
     u32 key = LAN_CACHE;
     void *lan_cache = bpf_map_lookup_elem(&rt6_cache_map, &key);
     if (lan_cache) {
@@ -311,9 +299,6 @@ int xdp_wan_route_ingress(struct xdp_md *ctx) {
         if (unlikely(is_broadcast_ip4(context.daddr))) {
             return XDP_PASS;
         }
-
-        ret = xdp_route4_is_current_wan_packet(ctx, &context);
-        if (ret) return ret;
         xdp_get_meta(ctx, &meta);
 
         ret = xdp_route4_lan_redirect_check_in_wan(ctx, &context, &meta);
@@ -331,8 +316,6 @@ int xdp_wan_route_ingress(struct xdp_md *ctx) {
         if (unlikely(is_broadcast_ip6(context.daddr.in6_u.u6_addr8))) {
             return XDP_PASS;
         }
-        ret = xdp_route6_is_current_wan_packet(ctx, &context);
-        if (ret) return ret;
         xdp_get_meta(ctx, &meta);
         ret = xdp_route6_lan_redirect_check_in_wan(ctx, &context, &meta);
         if (ret && (ret != XDP_PASS || meta.mark == XDP_HANDOFF_TC_REDIRECT_MAGIC)) {

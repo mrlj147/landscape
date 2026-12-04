@@ -2876,7 +2876,7 @@ dependencies = [
 
 [[package]]
 name = "landscape"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2894,6 +2894,7 @@ dependencies = [
  "genetlink",
  "hickory-proto",
  "hmac 0.13.0",
+ "http",
  "idna",
  "instant-acme",
  "jsonwebtoken",
@@ -2902,6 +2903,7 @@ dependencies = [
  "landscape-database",
  "landscape-dns",
  "landscape-ebpf",
+ "landscape-gateway",
  "landscape-metric",
  "landscape-protobuf",
  "libbpf-rs",
@@ -2921,6 +2923,7 @@ dependencies = [
  "rtnetlink",
  "rustls",
  "rustls-pki-types",
+ "sea-orm",
  "serde",
  "serde_json",
  "sha1 0.11.0",
@@ -2931,6 +2934,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
+ "tokio-rustls",
  "tokio-stream",
  "tokio-util",
  "toml",
@@ -2938,7 +2942,9 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "url",
  "uuid",
+ "webpki-roots 1.0.9",
  "wl-nl80211",
  "x509-parser 0.18.1",
  "zbus",
@@ -2946,7 +2952,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-common"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2960,14 +2966,17 @@ dependencies = [
  "hickory-proto",
  "homedir",
  "hostname",
+ "http",
  "idna",
  "landscape-macro",
  "libc",
  "md-5 0.11.0",
  "once_cell",
+ "regex",
  "sea-orm",
  "serde",
  "serde_json",
+ "subtle",
  "sysctl",
  "sysinfo",
  "tempfile",
@@ -2976,6 +2985,7 @@ dependencies = [
  "tokio-util",
  "toml",
  "tracing",
+ "url",
  "utoipa",
  "uuid",
  "zerocopy",
@@ -2983,7 +2993,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-core"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "ahash 0.8.12",
  "aho-corasick",
@@ -3013,7 +3023,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-database"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "async-trait",
  "landscape-common",
@@ -3030,7 +3040,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-dns"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -3040,6 +3050,7 @@ dependencies = [
  "dashmap 6.2.1",
  "futures-util",
  "h2",
+ "hdrhistogram",
  "hickory-proto",
  "hickory-resolver",
  "hickory-server",
@@ -3073,7 +3084,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-ebpf"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -3081,6 +3092,7 @@ dependencies = [
  "etherparse",
  "futures",
  "landscape-common",
+ "landscape-core",
  "libbpf-cargo",
  "libbpf-rs",
  "libbpf-sys",
@@ -3099,20 +3111,25 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "uuid",
  "vmlinux",
  "zerocopy",
 ]
 
 [[package]]
 name = "landscape-gateway"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "arc-swap",
  "async-trait",
  "bytes",
+ "futures-util",
+ "h2",
+ "http",
  "landscape-common",
- "landscape-database",
+ "libc",
  "pingora",
+ "rcgen",
  "rustls",
  "serde",
  "tokio",
@@ -3124,7 +3141,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-macro"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3136,7 +3153,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-metric"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -3156,11 +3173,12 @@ dependencies = [
 
 [[package]]
 name = "landscape-protobuf"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "landscape-common",
  "pb-rs",
  "quick-protobuf",
+ "serde_json",
  "sha2 0.11.0",
  "tempfile",
  "thiserror 2.0.21",
@@ -3171,7 +3189,7 @@ dependencies = [
 
 [[package]]
 name = "landscape-webserver"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "arc-swap",
  "axum",
@@ -3191,7 +3209,6 @@ dependencies = [
  "landscape-core",
  "landscape-database",
  "landscape-ebpf",
- "landscape-gateway",
  "once_cell",
  "pem 4.0.0",
  "rand 0.10.3",
@@ -3425,7 +3442,7 @@ dependencies = [
 
 [[package]]
 name = "migration"
-version = "0.28.0"
+version = "0.28.3"
 dependencies = [
  "sea-orm-migration",
  "serde_json",
